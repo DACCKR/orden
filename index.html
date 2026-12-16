@@ -2783,5 +2783,60 @@ self.addEventListener('message', (event) => {
       window.addEventListener('DOMContentLoaded', init);
     })();
   </script>
+<script>
+// 1. Asegura que el Service Worker esté activo
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
+
+// 2. Envía la notificación real del sistema (afuera de la app)
+async function enviarNotificacionSistema(titulo, mensaje) {
+  const reg = await navigator.serviceWorker.ready;
+  await reg.showNotification(titulo, {
+    body: mensaje,
+    icon: './icon.png',   // Si tu ícono es .jpg, cámbialo aquí
+    badge: './icon.png',  // Y cámbialo aquí también
+    vibrate: [250, 100, 250],
+    tag: 'alerta-cafeteria-' + Date.now(),
+    renotify: true,
+    requireInteraction: true
+  });
+}
+
+// 3. Pide permiso al instante y lanza la prueba en 5 segundos
+async function probarNotificacionAfuera() {
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+    alert('Este navegador no soporta notificaciones del sistema.');
+    return;
+  }
+
+  let permiso = Notification.permission;
+  if (permiso === 'default') {
+    permiso = await Notification.requestPermission();
+  }
+  if (permiso !== 'granted') {
+    alert('Permiso bloqueado. En Chrome toca el candado junto a la URL → Permisos → Notificaciones.');
+    return;
+  }
+
+  alert('¡Listo! Toca Aceptar y sal a la pantalla de inicio AHORA. En 5 segundos llegará afuera.');
+  setTimeout(() => {
+    enviarNotificacionSistema(
+      'Control de Cuentas - Cafetería',
+      'Prueba: Juan debe 25 Bs desde ayer'
+    );
+  }, 5000);
+}
+
+// 4. Conecta automáticamente tu botón "Probar notificación" en Ajustes
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (btn && btn.textContent.toLowerCase().includes('probar notificaci')) {
+    e.preventDefault();
+    e.stopPropagation();
+    probarNotificacionAfuera();
+  }
+}, true);
+</script>
 </body>
 </html>
