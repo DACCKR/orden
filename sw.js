@@ -1,2 +1,2 @@
-icon: './icon.svg',
-badge: './icon.svg',
+icon: './icon.png',
+badge: './icon.png',
